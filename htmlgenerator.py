@@ -213,12 +213,24 @@ def generate_PDF(
                             text(finding["path"])
 
     return doc.getvalue()
+
+
+def escape_json_for_html(data):
+    return (
+        json.dumps(data)
+        .replace("<", "\\u003c")
+        .replace(">", "\\u003e")
+        .replace("&", "\\u0026")
+    )
+
+
 def generate_report(
     b_exp,
     default_binary=None,
     filepath_walk_results=None,
     filepath_security_findings=None
 ):
+
     try:
         with open("art.txt", "r") as f:
             ascii_art = f.read()
@@ -341,7 +353,7 @@ def generate_report(
                         with tag("h3"):
                             text(finding["path"])
             with tag("script", id="all-data", type="application/json"):
-                doc.asis(json.dumps(b_exp))
+                doc.asis(escape_json_for_html(b_exp))
 
             # JavaScript
             js_code = """
