@@ -32,7 +32,7 @@ except ImportError:
     updatehelpers = None
 console = Console()
 # Version
-__version__ = "2.6.6"
+__version__ = "2.6.7"
 
 # art is from https://www.asciiart.eu/art/2e5ef0982cbcf027
 with open("art.txt", "r") as file:
@@ -513,6 +513,7 @@ async def strings_scan(b):
             stdout=asyncio.subprocess.PIPE,
             stderr=asyncio.subprocess.PIPE,
             stdin=asyncio.subprocess.DEVNULL,
+            start_new_session=True,
         )
         try:
             stdout, _stderr = await asyncio.wait_for(
@@ -522,12 +523,12 @@ async def strings_scan(b):
             await append(strings_append, b, parse_strings_output(stdout))
         except TimeoutError:
             try:
-                os.killpg(os.getpgid(process.pid), signal.SIGKILL)
-            except (ProcessLookupError, PermissionError):
+                os.killpg(process.pid, signal.SIGKILL)
+            except ProcessLookupError:
                 pass
+
             await process.wait()
             await append(timeout_append, b, "timeout")
-            # return stdout.decode().splitlines()
     except OSError as e:
         console.print(f"[red]strings_scan failure: {e}[/red]")
         traceback.print_exc()

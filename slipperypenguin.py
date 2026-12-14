@@ -32,7 +32,7 @@ except ImportError:
     updatehelpers = None
 console = Console()
 # Version
-__version__ = "2.6.6"
+__version__ = "2.6.7"
 
 # art is from https://www.asciiart.eu/art/2e5ef0982cbcf027
 with open("art.txt", "r") as file:
@@ -138,7 +138,7 @@ STORAGE_ROOT = args.storage
 
 try:
     from weasyprint import HTML
-    from yattag import Doc
+    # from yattag import Doc
 except ImportError as e:
     console.print(
         f"[red]Missing dependency: {e.name}. Run: pip install -r requirements.txt[/red]"
@@ -569,24 +569,23 @@ async def gtfo_scan(b):
                                 "method": str(method),
                             }
                         )
-            elif isinstance(methods, dict):
-                # Sometimes methods is a dict of {context: commands}
-                if "suid" in methods:
-                    gtfo_append.setdefault(b, [])
-                    gtfo_append[b].append(
-                        {
-                            "type": func_type,
-                            "context": "suid",
-                            "method": str(methods["suid"]),
-                        }
-                    )
+            # Sometimes methods is a dict of {context: commands}
+            elif isinstance(methods, dict) and "suid" in methods:
+                gtfo_append.setdefault(b, [])
+                gtfo_append[b].append(
+                    {
+                        "type": func_type,
+                        "context": "suid",
+                        "method": str(methods["suid"]),
+                    }
+                )
     except OSError as e:
         console.print(f"[red]gtfo comp failure: {e}[/red]")
         traceback.print_exc()
 
 
 async def timeouts():
-    global timeout_append
+    # global timeout_append
     try:
         if args.output in ("terminal", "both"):
             console.print("[yellow]Timeouts:[/yellow]")
@@ -613,8 +612,8 @@ def strings_write(b):
 
 # flags writing - REMOVED await keyword, kept sync to match original style
 def flags_write(b):
-    global flags_append
-    global strings_append
+    # global flags_append
+    # global strings_append
     try:
         for finding in match_flags(strings_append.get(b, []), flags):
             flags_append.setdefault(b, [])
@@ -780,7 +779,7 @@ def check_world_writable(full_path, stat_info):
 
 
 def filepath_walk():
-    global file_dict
+    # global file_dict
     file_security_findings.clear()
     filepath = args.filepathwalk
     directory_count = 0
@@ -838,8 +837,8 @@ def check_sticky_bit():
 
 
 async def main():
-    global b_exp
-    global agg_result
+    # global b_exp
+    # global agg_result
     global findings_append
 
     # filepath walking
@@ -880,8 +879,12 @@ async def main():
                     b_exp[binary]["capabilities"] = cap_append.get(binary_key, [])
                     b_exp[binary]["file_metadata"] = file_metadata.get(binary_key, {})
                     strings_write(binary)
-                except (asyncio.CancelledError, Exception) as e:
-                    console.print(f"[red]scan failure: {e}[/red]")
+                except asyncio.CancelledError:
+                    console.print("[yellow]Scan cancelled.[/yellow]")
+                    raise
+
+                except Exception as e:
+                    console.print(f"[red]Scan failure: {e}[/red]")
                     traceback.print_exc()
 
         except Exception as e:

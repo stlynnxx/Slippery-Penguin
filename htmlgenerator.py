@@ -3,11 +3,7 @@ import json
 from yattag import Doc
 
 
-def generate_PDF(
-    b_exp,
-    filepath_walk_results=None,
-    filepath_security_findings=None
-):
+def generate_PDF(b_exp, filepath_walk_results=None, filepath_security_findings=None):
     try:
         with open("art.txt", "r") as f:
             f.read()
@@ -178,8 +174,16 @@ def generate_PDF(
                                 text("No findings")
                             else:
                                 for finding in findings:
-                                    severity = f" ({finding.get('severity')})" if finding.get("severity") else ""
-                                    context = f" [{finding.get('context')}]" if finding.get("context") else ""
+                                    severity = (
+                                        f" ({finding.get('severity')})"
+                                        if finding.get("severity")
+                                        else ""
+                                    )
+                                    context = (
+                                        f" [{finding.get('context')}]"
+                                        if finding.get("context")
+                                        else ""
+                                    )
                                     text(
                                         f"{finding.get('finding_type')}: {finding.get('rule')}{severity}{context} -> {finding.get('evidence')}\n"
                                     )
@@ -228,7 +232,7 @@ def generate_report(
     b_exp,
     default_binary=None,
     filepath_walk_results=None,
-    filepath_security_findings=None
+    filepath_security_findings=None,
 ):
 
     try:
